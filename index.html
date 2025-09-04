@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>贪吃蛇游戏</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <h1>🐍 贪吃蛇游戏</h1>
+            <div class="score-board">
+                <div class="score">得分: <span id="score">0</span></div>
+                <div class="high-score">最高分: <span id="high-score">0</span></div>
+            </div>
+        </div>
+        
+        <!-- 功能按钮 -->
+        <div class="feature-buttons">
+            <button id="settingsBtn">⚙️ 游戏设置</button>
+            <button id="helpBtn">❓ 游戏说明</button>
+        </div>
+        
+        <canvas id="gameCanvas" width="400" height="400"></canvas>
+        
+        <div class="game-controls">
+            <button id="startBtn">🎮 开始游戏</button>
+            <button id="pauseBtn">⏸️ 暂停</button>
+            <button id="resetBtn">🔄 重新开始</button>
+        </div>
+    </div>
+    
+    <!-- 设置弹窗 -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚙️ 游戏设置</h2>
+                <span id="closeSettings" class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="snake-selection">
+                    <h3>选择蛇的形象:</h3>
+                    <div class="snake-options">
+                        <label class="snake-option">
+                            <input type="radio" name="snakeStyle" value="classic" checked>
+                            <div class="snake-preview classic">经典绿</div>
+                        </label>
+                        <label class="snake-option">
+                            <input type="radio" name="snakeStyle" value="rainbow">
+                            <div class="snake-preview rainbow">彩虹蛇</div>
+                        </label>
+                        <label class="snake-option">
+                            <input type="radio" name="snakeStyle" value="golden">
+                            <div class="snake-preview golden">金龙</div>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="speed-control">
+                    <h3>游戏速度:</h3>
+                    <div class="speed-options">
+                        <label class="speed-option">
+                            <input type="radio" name="gameSpeed" value="slow">
+                            <span>慢速</span>
+                        </label>
+                        <label class="speed-option">
+                            <input type="radio" name="gameSpeed" value="normal" checked>
+                            <span>正常</span>
+                        </label>
+                        <label class="speed-option">
+                            <input type="radio" name="gameSpeed" value="fast">
+                            <span>快速</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="mobile-hint">
+                    <p>📱 移动设备提示：在游戏区域滑动屏幕可控制蛇的移动方向</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 帮助弹窗 -->
+    <div id="helpModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>❓ 游戏说明</h2>
+                <span id="closeHelp" class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="instruction-grid">
+                    <div class="instruction-item">
+                        <span class="key">⬆️⬇️⬅️➡️</span>
+                        <span class="desc">使用方向键控制蛇的移动</span>
+                    </div>
+                    <div class="instruction-item">
+                        <span class="key">📱</span>
+                        <span class="desc">移动设备：滑动屏幕控制方向</span>
+                    </div>
+                    <div class="instruction-item">
+                        <span class="key">🍎</span>
+                        <span class="desc">吃到红色食物增长身体和得分</span>
+                    </div>
+                    <div class="instruction-item">
+                        <span class="key">🚫</span>
+                        <span class="desc">撞到墙壁或自己游戏结束</span>
+                    </div>
+                    <div class="instruction-item">
+                        <span class="key">⏸️</span>
+                        <span class="desc">按空格键可以暂停/继续游戏</span>
+                    </div>
+                    <div class="instruction-item">
+                        <span class="key">🏆</span>
+                        <span class="desc">挑战最高分，创造新纪录！</span>
+                    </div>
+                </div>
+                
+                <div class="game-tips">
+                    <h3>💡 游戏技巧：</h3>
+                    <ul>
+                        <li>蛇的初始长度为3节，让游戏更容易上手</li>
+                        <li>提前规划路线，避免陷入死角</li>
+                        <li>利用游戏设置调整蛇的外观和游戏速度</li>
+                        <li>在移动设备上，轻轻滑动屏幕即可控制方向</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
