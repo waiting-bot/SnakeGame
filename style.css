@@ -5,7 +5,7 @@
 }
 
 body {
-    font-family: 'Arial', sans-serif;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     min-height: 100vh;
     display: flex;
@@ -13,138 +13,426 @@ body {
     align-items: center;
     color: #333;
     padding: 20px;
+    transition: background 0.3s ease;
 }
 
-.game-container {
-    background: rgba(255, 255, 255, 0.95);
-    border-radius: 20px;
-    padding: 30px;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-    text-align: center;
-    max-width: 600px;
+.game-wrapper {
     width: 100%;
-}
-
-.game-header {
-    margin-bottom: 25px;
-}
-
-.game-header h1 {
-    color: #4a5568;
-    margin-bottom: 15px;
-    font-size: 2.8em;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.score-board {
+    max-width: 800px;
     display: flex;
-    justify-content: space-around;
-    margin-bottom: 25px;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
 }
 
-.score, .high-score {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    padding: 12px 24px;
-    border-radius: 25px;
-    font-weight: bold;
-    font-size: 1.2em;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-    transition: transform 0.3s ease;
-}
-
-.score:hover, .high-score:hover {
-    transform: translateY(-2px);
-}
-
-/* 功能按钮 */
-.feature-buttons {
+/* HUD 顶部信息栏 */
+.hud {
     display: flex;
-    justify-content: center;
-    gap: 15px;
-    margin-bottom: 20px;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 15px 25px;
+    border-radius: 15px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(10px);
+    width: 100%;
+    max-width: 600px;
 }
 
-.feature-buttons button {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    border: none;
-    padding: 10px 20px;
-    border-radius: 20px;
+.hud-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.hud-label {
     font-size: 0.9em;
+    font-weight: 600;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.hud-value {
+    font-size: 1.4em;
+    font-weight: bold;
+    color: #333;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* 游戏容器 */
+.game-container {
+    position: relative;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(10px);
+}
+
+#gameCanvas {
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    display: block;
+    touch-action: none;
+}
+
+/* 移动端控制 */
+.mobile-controls {
+    display: none;
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    z-index: 10;
+}
+
+.d-pad {
+    position: relative;
+    width: 120px;
+    height: 120px;
+}
+
+.d-pad-btn {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.9);
+    color: #333;
+    font-size: 18px;
     font-weight: bold;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: all 0.2s ease;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
-.feature-buttons button:hover {
+.d-pad-btn:hover {
+    background: rgba(255, 255, 255, 1);
     transform: translateY(-2px);
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
 }
 
-#gameCanvas {
-    border: 3px solid #4a5568;
-    border-radius: 10px;
-    background: #000;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-    margin-bottom: 20px;
-    touch-action: none;
+.d-pad-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
 }
 
+.d-pad-btn.up {
+    top: 0;
+    left: 40px;
+}
+
+.d-pad-btn.down {
+    bottom: 0;
+    left: 40px;
+}
+
+.d-pad-btn.left {
+    left: 0;
+    top: 40px;
+}
+
+.d-pad-btn.right {
+    right: 0;
+    top: 40px;
+}
+
+/* 游戏控制按钮 */
 .game-controls {
     display: flex;
     justify-content: center;
     gap: 15px;
-    margin-bottom: 25px;
     flex-wrap: wrap;
 }
 
-.game-controls button {
+.control-btn {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
     border: none;
     padding: 12px 24px;
     border-radius: 25px;
     font-size: 1em;
-    font-weight: bold;
+    font-weight: 600;
     cursor: pointer;
     transition: all 0.3s ease;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    min-width: 100px;
 }
 
-.game-controls button:hover {
+.control-btn:hover {
     transform: translateY(-2px);
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
 }
 
-.game-controls button:active {
+.control-btn:active {
     transform: translateY(0);
 }
 
-/* 弹窗样式 */
+.control-btn.primary {
+    background: linear-gradient(135deg, #4ade80 0%, #16a34a 100%);
+}
+
+/* 设置抽屉面板 */
+.settings-drawer {
+    position: fixed;
+    top: 0;
+    right: -400px;
+    width: 400px;
+    height: 100vh;
+    background: white;
+    box-shadow: -5px 0 20px rgba(0, 0, 0, 0.1);
+    transition: right 0.3s ease;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+}
+
+.settings-drawer.open {
+    right: 0;
+}
+
+.drawer-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.drawer-header h3 {
+    margin: 0;
+    font-size: 1.3em;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.3s ease;
+}
+
+.close-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.drawer-content {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.setting-group {
+    margin-bottom: 25px;
+}
+
+.setting-group label {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: 600;
+    color: #333;
+}
+
+/* 滑块样式 */
+.slider-container {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.slider-container input[type="range"] {
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background: #ddd;
+    outline: none;
+    -webkit-appearance: none;
+}
+
+.slider-container input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+.slider-value {
+    background: #f0f0f0;
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-weight: bold;
+    min-width: 30px;
+    text-align: center;
+}
+
+/* 单选按钮组 */
+.grid-options,
+.theme-options,
+.snake-options {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.grid-option,
+.theme-option,
+.snake-option {
+    flex: 1;
+    min-width: 80px;
+}
+
+.grid-option input,
+.theme-option input,
+.snake-option input {
+    display: none;
+}
+
+.grid-option span,
+.theme-option .theme-preview,
+.snake-option .snake-preview {
+    display: block;
+    padding: 10px;
+    text-align: center;
+    border-radius: 10px;
+    background: #f0f0f0;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 600;
+    border: 2px solid transparent;
+}
+
+.theme-option .theme-preview,
+.snake-option .snake-preview {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.theme-preview.classic {
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+}
+
+.theme-preview.neon {
+    background: linear-gradient(135deg, #0a0a0a 0%, #333 100%);
+    color: #00ffff;
+}
+
+.theme-preview.dark {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+}
+
+.snake-preview.classic {
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+}
+
+.snake-preview.rainbow {
+    background: linear-gradient(135deg, #ff6b6b 0%, #4ecdc4 25%, #45b7d1 50%, #96ceb4 75%, #ffeaa7 100%);
+}
+
+.snake-preview.golden {
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+}
+
+.grid-option input:checked + span,
+.theme-option input:checked + .theme-preview,
+.snake-option input:checked + .snake-preview {
+    border-color: #667eea;
+    transform: scale(1.05);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+/* 开关样式 */
+.toggle-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 24px;
+}
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: 0.4s;
+    border-radius: 24px;
+}
+
+.toggle-slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: 0.4s;
+    border-radius: 50%;
+}
+
+input:checked + .toggle-slider {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+input:checked + .toggle-slider:before {
+    transform: translateX(26px);
+}
+
+/* 模态窗口 */
 .modal {
     display: none;
     position: fixed;
-    z-index: 1000;
+    z-index: 2000;
     left: 0;
     top: 0;
     width: 100%;
     height: 100%;
     background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(5px);
     justify-content: center;
     align-items: center;
-    backdrop-filter: blur(5px);
 }
 
 .modal-content {
     background: white;
     border-radius: 20px;
     padding: 0;
-    max-width: 500px;
+    max-width: 400px;
     width: 90%;
-    max-height: 80vh;
-    overflow-y: auto;
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
     animation: modalSlideIn 0.3s ease;
 }
@@ -160,243 +448,157 @@ body {
     }
 }
 
-.modal-header {
+.game-over-content {
+    text-align: center;
+}
+
+.game-over-header {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
     padding: 20px;
     border-radius: 20px 20px 0 0;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
 }
 
-.modal-header h2 {
+.game-over-header h2 {
     margin: 0;
     font-size: 1.5em;
 }
 
-.close {
-    background: none;
-    border: none;
-    color: white;
-    font-size: 24px;
+.game-over-body {
+    padding: 30px;
+}
+
+.final-score {
+    margin-bottom: 20px;
+}
+
+.score-label {
+    font-size: 1em;
+    color: #666;
+    margin-bottom: 5px;
+}
+
+.score-value {
+    font-size: 3em;
     font-weight: bold;
-    cursor: pointer;
-    padding: 0;
-    width: 30px;
-    height: 30px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.game-stats {
     display: flex;
-    justify-content: center;
-    align-items: center;
-    border-radius: 50%;
-    transition: background-color 0.3s ease;
+    justify-content: space-around;
+    margin-bottom: 20px;
 }
 
-.close:hover {
-    background-color: rgba(255, 255, 255, 0.2);
-}
-
-.modal-body {
-    padding: 20px;
-}
-
-/* 弹窗内的设置样式 */
-.modal-body .snake-selection,
-.modal-body .speed-control {
-    margin-bottom: 25px;
-}
-
-.modal-body .snake-selection h3,
-.modal-body .speed-control h3 {
-    color: #4a5568;
-    margin-bottom: 15px;
-    font-size: 1.2em;
-}
-
-.modal-body .snake-options,
-.modal-body .speed-options {
-    display: flex;
-    justify-content: center;
-    gap: 15px;
-    flex-wrap: wrap;
-}
-
-.modal-body .snake-option {
-    cursor: pointer;
-    transition: transform 0.3s ease;
-}
-
-.modal-body .snake-option input[type="radio"] {
-    display: none;
-}
-
-.modal-body .snake-preview {
-    width: 80px;
-    height: 40px;
-    border-radius: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    font-weight: bold;
-    color: white;
-    border: 3px solid transparent;
-    transition: all 0.3s ease;
-}
-
-.modal-body .snake-preview.classic {
-    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
-}
-
-.modal-body .snake-preview.rainbow {
-    background: linear-gradient(135deg, #ff6b6b 0%, #4ecdc4 25%, #45b7d1 50%, #96ceb4 75%, #ffeaa7 100%);
-}
-
-.modal-body .snake-preview.golden {
-    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
-}
-
-.modal-body .snake-option input[type="radio"]:checked + .snake-preview {
-    border-color: #667eea;
-    transform: scale(1.1);
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-}
-
-.modal-body .speed-option {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-    padding: 8px 16px;
-    border-radius: 20px;
-    background: rgba(255, 255, 255, 0.8);
-    transition: all 0.3s ease;
-}
-
-.modal-body .speed-option:hover {
-    background: rgba(255, 255, 255, 1);
-    transform: translateY(-2px);
-}
-
-.modal-body .speed-option input[type="radio"] {
-    display: none;
-}
-
-.modal-body .speed-option span {
-    font-weight: bold;
-    color: #4a5568;
-}
-
-.modal-body .speed-option input[type="radio"]:checked + span {
-    color: #667eea;
-}
-
-.mobile-hint {
-    background: rgba(102, 126, 234, 0.1);
-    padding: 15px;
-    border-radius: 10px;
-    margin-top: 20px;
-}
-
-.mobile-hint p {
-    color: #4a5568;
-    font-size: 0.9em;
-    margin: 0;
-}
-
-/* 帮助弹窗内容 */
-.modal-body .instruction-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 15px;
-    margin-bottom: 25px;
-}
-
-.modal-body .instruction-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px;
-    background: rgba(255, 255, 255, 0.8);
-    border-radius: 10px;
-    transition: transform 0.3s ease;
-    border: 1px solid rgba(102, 126, 234, 0.2);
-}
-
-.modal-body .instruction-item:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-}
-
-.modal-body .instruction-item .key {
-    font-size: 1.5em;
-    font-weight: bold;
-    color: #667eea;
-    min-width: 40px;
+.stat-item {
     text-align: center;
 }
 
-.modal-body .instruction-item .desc {
-    color: #666;
+.stat-label {
     font-size: 0.9em;
-    line-height: 1.4;
-}
-
-.game-tips {
-    background: rgba(102, 126, 234, 0.1);
-    padding: 20px;
-    border-radius: 15px;
-    margin-top: 20px;
-}
-
-.game-tips h3 {
-    color: #4a5568;
-    margin-bottom: 15px;
-    font-size: 1.2em;
-}
-
-.game-tips ul {
-    list-style: none;
-    padding: 0;
-}
-
-.game-tips li {
     color: #666;
-    margin-bottom: 8px;
-    padding-left: 20px;
-    position: relative;
-    line-height: 1.4;
+    margin-bottom: 5px;
 }
 
-.game-tips li:before {
-    content: "💡";
-    position: absolute;
-    left: 0;
+.stat-value {
+    font-size: 1.2em;
+    font-weight: bold;
+    color: #333;
 }
 
-@media (max-width: 600px) {
-    .game-container {
-        padding: 20px;
-        margin: 10px;
+.new-record {
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    font-weight: bold;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+.game-over-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .game-wrapper {
+        padding: 10px;
     }
     
-    .game-header h1 {
-        font-size: 2.2em;
-    }
-    
-    .score-board {
-        flex-direction: column;
+    .hud {
+        padding: 10px 15px;
+        flex-wrap: wrap;
         gap: 10px;
-        align-items: center;
     }
     
-    .feature-buttons {
-        flex-direction: column;
-        align-items: center;
+    .hud-item {
+        min-width: 80px;
     }
     
-    .feature-buttons button {
-        width: 200px;
+    .hud-value {
+        font-size: 1.2em;
+    }
+    
+    .game-container {
+        padding: 15px;
+        margin: 0 10px;
+    }
+    
+    #gameCanvas {
+        max-width: 100%;
+        height: auto;
+    }
+    
+    .mobile-controls {
+        display: block;
+    }
+    
+    .d-pad {
+        width: 100px;
+        height: 100px;
+    }
+    
+    .d-pad-btn {
+        width: 35px;
+        height: 35px;
+        font-size: 16px;
+    }
+    
+    .d-pad-btn.up {
+        top: 0;
+        left: 32.5px;
+    }
+    
+    .d-pad-btn.down {
+        bottom: 0;
+        left: 32.5px;
+    }
+    
+    .d-pad-btn.left {
+        left: 0;
+        top: 32.5px;
+    }
+    
+    .d-pad-btn.right {
+        right: 0;
+        top: 32.5px;
+    }
+    
+    .settings-drawer {
+        width: 100%;
+        right: -100%;
     }
     
     .game-controls {
@@ -404,14 +606,14 @@ body {
         align-items: center;
     }
     
-    .game-controls button {
+    .control-btn {
         width: 200px;
     }
     
-    #gameCanvas {
-        width: 100%;
-        max-width: 400px;
-        height: auto;
+    .grid-options,
+    .theme-options,
+    .snake-options {
+        flex-direction: column;
     }
     
     .modal-content {
@@ -419,13 +621,68 @@ body {
         margin: 20px;
     }
     
-    .modal-body .snake-options,
-    .modal-body .speed-options {
+    .game-stats {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .game-over-actions {
         flex-direction: column;
         align-items: center;
     }
+}
+
+@media (max-width: 480px) {
+    .hud {
+        justify-content: center;
+        gap: 15px;
+    }
     
-    .modal-body .instruction-grid {
-        grid-template-columns: 1fr;
+    .hud-item {
+        min-width: 60px;
+    }
+    
+    .hud-label {
+        font-size: 0.8em;
+    }
+    
+    .hud-value {
+        font-size: 1em;
+    }
+    
+    .mobile-controls {
+        bottom: 10px;
+        right: 10px;
+    }
+    
+    .d-pad {
+        width: 80px;
+        height: 80px;
+    }
+    
+    .d-pad-btn {
+        width: 30px;
+        height: 30px;
+        font-size: 14px;
+    }
+    
+    .d-pad-btn.up {
+        top: 0;
+        left: 25px;
+    }
+    
+    .d-pad-btn.down {
+        bottom: 0;
+        left: 25px;
+    }
+    
+    .d-pad-btn.left {
+        left: 0;
+        top: 25px;
+    }
+    
+    .d-pad-btn.right {
+        right: 0;
+        top: 25px;
     }
 }

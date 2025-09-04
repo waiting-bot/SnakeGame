@@ -7,129 +7,191 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="game-container">
-        <div class="game-header">
-            <h1>🐍 贪吃蛇游戏</h1>
-            <div class="score-board">
-                <div class="score">得分: <span id="score">0</span></div>
-                <div class="high-score">最高分: <span id="high-score">0</span></div>
+    <div class="game-wrapper">
+        <!-- HUD 顶部信息栏 -->
+        <div class="hud">
+            <div class="hud-item">
+                <span class="hud-label">分数</span>
+                <span class="hud-value" id="score">0</span>
+            </div>
+            <div class="hud-item">
+                <span class="hud-label">长度</span>
+                <span class="hud-value" id="length">3</span>
+            </div>
+            <div class="hud-item">
+                <span class="hud-label">速度</span>
+                <span class="hud-value" id="speed-display">5</span>
+            </div>
+            <div class="hud-item">
+                <span class="hud-label">最高分</span>
+                <span class="hud-value" id="high-score">0</span>
             </div>
         </div>
-        
-        <!-- 功能按钮 -->
-        <div class="feature-buttons">
-            <button id="settingsBtn">⚙️ 游戏设置</button>
-            <button id="helpBtn">❓ 游戏说明</button>
+
+        <!-- 主游戏区域 -->
+        <div class="game-container">
+            <canvas id="gameCanvas" width="600" height="600"></canvas>
+            
+            <!-- 移动端控制按钮 -->
+            <div class="mobile-controls">
+                <div class="d-pad">
+                    <button class="d-pad-btn up" data-direction="up">▲</button>
+                    <button class="d-pad-btn left" data-direction="left">◀</button>
+                    <button class="d-pad-btn right" data-direction="right">▶</button>
+                    <button class="d-pad-btn down" data-direction="down">▼</button>
+                </div>
+            </div>
         </div>
-        
-        <canvas id="gameCanvas" width="400" height="400"></canvas>
-        
+
+        <!-- 游戏控制按钮 -->
         <div class="game-controls">
-            <button id="startBtn">🎮 开始游戏</button>
-            <button id="pauseBtn">⏸️ 暂停</button>
-            <button id="resetBtn">🔄 重新开始</button>
+            <button id="startBtn" class="control-btn primary">▶️ 开始</button>
+            <button id="pauseBtn" class="control-btn">⏸️ 暂停</button>
+            <button id="resetBtn" class="control-btn">🔄 重置</button>
+            <button id="settingsToggle" class="control-btn">⚙️ 设置</button>
         </div>
     </div>
-    
-    <!-- 设置弹窗 -->
-    <div id="settingsModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>⚙️ 游戏设置</h2>
-                <span id="closeSettings" class="close">&times;</span>
+
+    <!-- 设置抽屉面板 -->
+    <div id="settingsDrawer" class="settings-drawer">
+        <div class="drawer-header">
+            <h3>⚙️ 游戏设置</h3>
+            <button id="closeSettings" class="close-btn">&times;</button>
+        </div>
+        
+        <div class="drawer-content">
+            <!-- 速度设置 -->
+            <div class="setting-group">
+                <label>游戏速度</label>
+                <div class="slider-container">
+                    <input type="range" id="speedSlider" min="1" max="10" value="5">
+                    <div class="slider-value">
+                        <span id="speedValue">5</span>
+                    </div>
+                </div>
             </div>
-            <div class="modal-body">
-                <div class="snake-selection">
-                    <h3>选择蛇的形象:</h3>
-                    <div class="snake-options">
-                        <label class="snake-option">
-                            <input type="radio" name="snakeStyle" value="classic" checked>
-                            <div class="snake-preview classic">经典绿</div>
-                        </label>
-                        <label class="snake-option">
-                            <input type="radio" name="snakeStyle" value="rainbow">
-                            <div class="snake-preview rainbow">彩虹蛇</div>
-                        </label>
-                        <label class="snake-option">
-                            <input type="radio" name="snakeStyle" value="golden">
-                            <div class="snake-preview golden">金龙</div>
-                        </label>
-                    </div>
+
+            <!-- 网格大小 -->
+            <div class="setting-group">
+                <label>网格大小</label>
+                <div class="grid-options">
+                    <label class="grid-option">
+                        <input type="radio" name="gridSize" value="small">
+                        <span>小</span>
+                    </label>
+                    <label class="grid-option">
+                        <input type="radio" name="gridSize" value="medium" checked>
+                        <span>中</span>
+                    </label>
+                    <label class="grid-option">
+                        <input type="radio" name="gridSize" value="large">
+                        <span>大</span>
+                    </label>
                 </div>
-                
-                <div class="speed-control">
-                    <h3>游戏速度:</h3>
-                    <div class="speed-options">
-                        <label class="speed-option">
-                            <input type="radio" name="gameSpeed" value="slow">
-                            <span>慢速</span>
-                        </label>
-                        <label class="speed-option">
-                            <input type="radio" name="gameSpeed" value="normal" checked>
-                            <span>正常</span>
-                        </label>
-                        <label class="speed-option">
-                            <input type="radio" name="gameSpeed" value="fast">
-                            <span>快速</span>
-                        </label>
-                    </div>
+            </div>
+
+            <!-- 穿墙模式 -->
+            <div class="setting-group">
+                <label class="toggle-label">
+                    <span>穿墙模式</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="wallPass">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </label>
+            </div>
+
+            <!-- 主题选择 -->
+            <div class="setting-group">
+                <label>主题选择</label>
+                <div class="theme-options">
+                    <label class="theme-option">
+                        <input type="radio" name="theme" value="classic" checked>
+                        <span class="theme-preview classic">经典</span>
+                    </label>
+                    <label class="theme-option">
+                        <input type="radio" name="theme" value="neon">
+                        <span class="theme-preview neon">霓虹</span>
+                    </label>
+                    <label class="theme-option">
+                        <input type="radio" name="theme" value="dark">
+                        <span class="theme-preview dark">暗黑</span>
+                    </label>
                 </div>
-                
-                <div class="mobile-hint">
-                    <p>📱 移动设备提示：在游戏区域滑动屏幕可控制蛇的移动方向</p>
+            </div>
+
+            <!-- 音效开关 -->
+            <div class="setting-group">
+                <label class="toggle-label">
+                    <span>音效</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="soundEnabled" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </label>
+            </div>
+
+            <!-- 蛇的形象 -->
+            <div class="setting-group">
+                <label>蛇的形象</label>
+                <div class="snake-options">
+                    <label class="snake-option">
+                        <input type="radio" name="snakeStyle" value="classic" checked>
+                        <span class="snake-preview classic">经典</span>
+                    </label>
+                    <label class="snake-option">
+                        <input type="radio" name="snakeStyle" value="rainbow">
+                        <span class="snake-preview rainbow">彩虹</span>
+                    </label>
+                    <label class="snake-option">
+                        <input type="radio" name="snakeStyle" value="golden">
+                        <span class="snake-preview golden">金龙</span>
+                    </label>
                 </div>
             </div>
         </div>
     </div>
-    
-    <!-- 帮助弹窗 -->
-    <div id="helpModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>❓ 游戏说明</h2>
-                <span id="closeHelp" class="close">&times;</span>
+
+    <!-- 游戏结束模态窗口 -->
+    <div id="gameOverModal" class="modal">
+        <div class="modal-content game-over-content">
+            <div class="game-over-header">
+                <h2>🎮 游戏结束</h2>
             </div>
-            <div class="modal-body">
-                <div class="instruction-grid">
-                    <div class="instruction-item">
-                        <span class="key">⬆️⬇️⬅️➡️</span>
-                        <span class="desc">使用方向键控制蛇的移动</span>
+            <div class="game-over-body">
+                <div class="final-score">
+                    <div class="score-label">最终分数</div>
+                    <div class="score-value" id="finalScore">0</div>
+                </div>
+                <div class="game-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">蛇的长度</span>
+                        <span class="stat-value" id="finalLength">0</span>
                     </div>
-                    <div class="instruction-item">
-                        <span class="key">📱</span>
-                        <span class="desc">移动设备：滑动屏幕控制方向</span>
-                    </div>
-                    <div class="instruction-item">
-                        <span class="key">🍎</span>
-                        <span class="desc">吃到红色食物增长身体和得分</span>
-                    </div>
-                    <div class="instruction-item">
-                        <span class="key">🚫</span>
-                        <span class="desc">撞到墙壁或自己游戏结束</span>
-                    </div>
-                    <div class="instruction-item">
-                        <span class="key">⏸️</span>
-                        <span class="desc">按空格键可以暂停/继续游戏</span>
-                    </div>
-                    <div class="instruction-item">
-                        <span class="key">🏆</span>
-                        <span class="desc">挑战最高分，创造新纪录！</span>
+                    <div class="stat-item">
+                        <span class="stat-label">游戏时长</span>
+                        <span class="stat-value" id="gameTime">0秒</span>
                     </div>
                 </div>
-                
-                <div class="game-tips">
-                    <h3>💡 游戏技巧：</h3>
-                    <ul>
-                        <li>蛇的初始长度为3节，让游戏更容易上手</li>
-                        <li>提前规划路线，避免陷入死角</li>
-                        <li>利用游戏设置调整蛇的外观和游戏速度</li>
-                        <li>在移动设备上，轻轻滑动屏幕即可控制方向</li>
-                    </ul>
+                <div class="new-record" id="newRecord" style="display: none;">
+                    🎉 新纪录！
+                </div>
+                <div class="game-over-actions">
+                    <button id="playAgainBtn" class="control-btn primary">🔄 再玩一次</button>
+                    <button id="closeGameOverBtn" class="control-btn">关闭</button>
                 </div>
             </div>
         </div>
     </div>
-    
+
+    <!-- 音效元素 -->
+    <audio id="eatSound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBTGH0fPTgjMGHm7A7+OZURE" type="audio/wav">
+    </audio>
+    <audio id="gameOverSound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBTGH0fPTgjMGHm7A7+OZURE" type="audio/wav">
+    </audio>
+
     <script src="script.js"></script>
 </body>
 </html>
